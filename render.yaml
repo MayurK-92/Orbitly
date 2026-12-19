@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: socialsphere-api
+    name: orbitly-api
     runtime: node
     plan: free
     rootDir: backend

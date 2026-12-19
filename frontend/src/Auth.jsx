@@ -31,7 +31,7 @@ export default function Auth({ register = false }) {
   }
   return (
     <form className="panel stack auth" onSubmit={submit}>
-      <img src="/sphere.svg" width="54" alt="" />
+      <img src="/orbitly.svg" width="54" alt="" />
       <h1>{register ? "Create your account" : "Welcome back"}</h1>
       {register && (
         <>
@@ -97,7 +97,7 @@ export default function Auth({ register = false }) {
       <Link to={register ? "/login" : "/register"}>
         {register
           ? "Already registered? Log in"
-          : "New to SocialSphere? Sign up"}
+          : "New to Orbitly? Sign up"}
       </Link>
     </form>
   );

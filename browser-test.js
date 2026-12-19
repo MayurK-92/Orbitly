@@ -17,7 +17,7 @@ Object.assign(process.env, {
 const { server } = await import("./backend/src/app.js");
 const { Post, User } = await import("./backend/src/models.js");
 await mongoose.connect(
-  "mongodb://127.0.0.1:27017/sphere_browser_" + randomUUID(),
+  "mongodb://127.0.0.1:27017/orbitly_browser_" + randomUUID(),
 );
 server.listen(5019);
 const vite = await createServer({ root: "frontend", server: { port: 5179 } });
@@ -109,6 +109,8 @@ try {
   await a.getByText("Link copied").waitFor({ state: "hidden" });
   for (const width of [1440, 1024, 768, 425, 375, 320]) {
     await a.setViewportSize({ width, height: 960 });
+    assert.equal(await a.locator(".brand").innerText(), "Orbitly");
+    assert.match(await a.title(), /^Orbitly/);
     assert(
       await a.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,

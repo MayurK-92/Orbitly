@@ -22,7 +22,7 @@ export default function Profile({ name, compact = false }) {
       <section className="panel profile">
         <div className="cover" />
         <Avatar />
-        <h2>Join SocialSphere</h2>
+        <h2>Join Orbitly</h2>
         <p>Share your moments and connect with the community.</p>
         <Link className="primary" to="/register">
           Create account

@@ -11,7 +11,7 @@ delete process.env.CLOUDINARY_CLOUD_NAME;
 const { default: app } = await import("../src/app.js");
 const { User, Post } = await import("../src/models.js");
 test("two-user social lifecycle", async (t) => {
-  const uri = "mongodb://127.0.0.1:27017/sphere_test_" + randomUUID();
+  const uri = "mongodb://127.0.0.1:27017/orbitly_test_" + randomUUID();
   await mongoose.connect(uri);
   t.after(async () => {
     await mongoose.connection.dropDatabase();
@@ -22,7 +22,7 @@ test("two-user social lifecycle", async (t) => {
     a = request.agent(app),
     b = request.agent(app);
   const write = (who, path, method = "post") =>
-    who[method]("/api/" + path).set("X-SocialSphere", "1");
+    who[method]("/api/" + path).set("X-Orbitly", "1");
   const get = async (who, path) =>
     (await who.get("/api/" + path).expect(200)).body.data;
   const account = (name) => ({

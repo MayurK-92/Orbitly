@@ -49,7 +49,7 @@ export async function save(file) {
   try {
     const result = await new Promise((resolve, reject) =>
       cloud.uploader
-        .upload_stream({ folder: "socialsphere" }, (err, value) =>
+        .upload_stream({ folder: "orbitly" }, (err, value) =>
           err ? reject(err) : resolve(value),
         )
         .end(bytes),

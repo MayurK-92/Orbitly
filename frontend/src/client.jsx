@@ -12,7 +12,7 @@ import { UserRound, X } from "lucide-react";
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || "/api",
   withCredentials: true,
-  headers: { "X-SocialSphere": "1" },
+  headers: { "X-Orbitly": "1" },
 });
 api.interceptors.response.use(
   (r) => r.data.data,

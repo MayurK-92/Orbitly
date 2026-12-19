@@ -19,7 +19,7 @@ try {
   await mongoose.connect(env.MONGODB_URI);
   await Promise.all([User.init(), Post.init()]);
   server.listen(env.PORT || 5000, () =>
-    console.log("SocialSphere API listening on", env.PORT || 5000),
+    console.log("Orbitly API listening on", env.PORT || 5000),
   );
 } catch {
   console.error("MongoDB initialization failed");

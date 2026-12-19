@@ -16,7 +16,7 @@ export async function session(req, res, next) {
   const write = req.method !== "GET";
   if (write)
     check(
-      req.get("X-SocialSphere") === "1" &&
+      req.get("X-Orbitly") === "1" &&
         (!req.get("Origin") || req.get("Origin") === process.env.CLIENT_URL),
       "Invalid request origin",
       403,

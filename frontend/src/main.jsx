@@ -88,8 +88,8 @@ function App() {
       <header>
         <div className="shell row">
           <Link className="brand row" to="/">
-            <img src="/sphere.svg" alt="" />
-            SocialSphere
+            <img src="/orbitly.svg" alt="" />
+            Orbitly
           </Link>
           <label className="row search">
             <Search />
@@ -102,7 +102,7 @@ function App() {
                 type(e.target.value);
                 if (pathname !== "/search") nav("/search");
               }}
-              placeholder="Search posts or people"
+              placeholder="Search"
               aria-label="Search posts or people"
             />
           </label>

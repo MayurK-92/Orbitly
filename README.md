@@ -1,4 +1,4 @@
-# SocialSphere
+# Orbitly
 
 A mobile-first MERN community feed by **Mayur Korde**. Browse without signing in, publish text or photos, and see likes and conversations update across open browsers.
 
@@ -22,13 +22,13 @@ node -e "const fs=require('fs'),p='backend/.env'; fs.writeFileSync(p,fs.readFile
 npm run dev
 ```
 
-Run the copy and secret generation steps only on fresh setup. Open [SocialSphere](http://localhost:5173) and [health](http://localhost:5000/api/health). Use localhost for both, not a mixture of localhost and IP addresses. Register, log in, then open a private window to try a second account.
+Run the copy and secret generation steps only on fresh setup. Open [Orbitly](http://localhost:5173) and [health](http://localhost:5000/api/health). Use localhost for both, not a mixture of localhost and IP addresses. Register, log in, then open a private window to try a second account.
 
 ## Structure and configuration
 
 - [frontend/src](frontend/src): React, Vite, React Router, Axios, Context, TanStack Query, Lucide, React Hot Toast, Inter and responsive CSS. The only browser storage preference is the theme.
 - [backend/src](backend/src): Express, routes, controllers, middleware, Mongoose, Socket.IO, Multer, Sharp and Cloudinary. [Integration tests](backend/tests) use Node Test and Supertest.
-- [Backend environment](backend/.env.example): PORT, NODE_ENV, MONGODB_URI (include database name socialsphere), JWT_SECRET (random, at least 32 characters), JWT_EXPIRES_IN, CLIENT_URL (exact origin without trailing slash). For permanent photos set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET from Cloudinary Console → API Keys. Without a cloud name development writes to ignored backend/.data; production refuses to start without Cloudinary.
+- [Backend environment](backend/.env.example): PORT, NODE_ENV, MONGODB_URI (include database name orbitly), JWT_SECRET (random, at least 32 characters), JWT_EXPIRES_IN, CLIENT_URL (exact origin without trailing slash). For permanent photos set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET from Cloudinary Console → API Keys. Without a cloud name development writes to ignored backend/.data; production refuses to start without Cloudinary.
 - [Frontend environment](frontend/.env.example): VITE_API_URL includes /api; VITE_SOCKET_URL is the server origin. Both are public. Never put secrets in Vite variables.
 
 ## Behavior and storage
@@ -41,7 +41,7 @@ Feed responses omit interaction arrays. Indexed sorts use descending score when 
 
 ## HTTP API
 
-Base path: /api. Responses contain success, message and (on success) data. Send cookies and the header **X-SocialSphere: 1** on writes. Browser origins must match CLIENT_URL. Registration and login are public; other writes require an HTTP-only signed JWT cookie. Production uses Secure and SameSite=Lax through a same-origin proxy. Helmet, CORS, express-validator and rate limits apply.
+Base path: /api. Responses contain success, message and (on success) data. Send cookies and the header **X-Orbitly: 1** on writes. Browser origins must match CLIENT_URL. Registration and login are public; other writes require an HTTP-only signed JWT cookie. Production uses Secure and SameSite=Lax through a same-origin proxy. Helmet, CORS, express-validator and rate limits apply.
 
 | Method | Endpoint | Input or result |
 | --- | --- | --- |
@@ -73,7 +73,7 @@ Tests use randomly named local MongoDB databases and drop only those test databa
 
 ## Deployment order
 
-1. In Atlas create a free cluster, give a dedicated user readWrite on socialsphere and allow the required client and Render outbound IPs. Use the Drivers connection string with encoded credentials and /socialsphere. Verify access and the two collections.
+1. In Atlas create a free cluster, give a dedicated user readWrite on orbitly and allow the required client and Render outbound IPs. Use the Drivers connection string with encoded credentials and /orbitly. Verify access and the two collections.
 2. Configure Cloudinary and test an upload, refresh and deletion against the intended cloud. Never commit .env files.
 3. Connect Render to this repository using [render.yaml](render.yaml). Use backend as root, npm ci, npm start, /api/health and free plan. Set the secret variables in Render and an HTTPS CLIENT_URL. Confirm the actual health URL returns healthy.
 4. Before importing into Vercel run **node frontend/configure-proxy.js YOUR_RENDER_HTTPS_ORIGIN** using the verified backend origin. Commit the generated [vercel.json](frontend/vercel.json). This adds the external API rewrite before the SPA fallback; the initial file contains just the fallback. Import frontend as Vite with npm run build and dist. Set VITE_API_URL=/api and VITE_SOCKET_URL to the Render HTTPS origin.

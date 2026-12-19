@@ -75,12 +75,16 @@
     font-size: 13px;
   }
   .brand {
-    font-size: 0;
-    letter-spacing: normal;
-    gap: 0;
+    font-size: 17px;
+    letter-spacing: -0.5px;
+    gap: 4px;
+    flex: none;
   }
   .brand img {
-    width: 36px;
+    width: 30px;
+  }
+  header:has(#search:focus) .brand {
+    display: none;
   }
   nav {
     position: fixed;
