@@ -1,0 +1,198 @@
+@media (max-width: 1150px) {
+  .shell {
+    grid-template-columns: 162px minmax(0, 1fr) 235px;
+    gap: 16px;
+    padding-inline: 16px;
+  }
+  .brand {
+    font-size: 17px;
+  }
+  .brand img {
+    width: 32px;
+  }
+  nav .primary {
+    padding: 13px 5px;
+  }
+  .filters button {
+    padding: 10px 13px;
+  }
+}
+@media (max-width: 960px) {
+  .shell {
+    grid-template-columns: 150px minmax(0, 660px);
+    justify-content: center;
+  }
+  .account {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .search {
+    grid-column: 2;
+    grid-row: 1;
+    width: calc(100% - 155px);
+  }
+  aside {
+    display: none;
+  }
+}
+@media (max-width: 720px) {
+  .shell {
+    display: flex;
+    padding-inline: 12px;
+    gap: 8px;
+  }
+  header .shell {
+    height: 62px;
+  }
+  .layout {
+    display: block;
+    padding-top: 16px;
+  }
+  main.stack {
+    gap: 13px;
+  }
+  .account {
+    margin-left: auto;
+    gap: 3px;
+  }
+  .account .primary {
+    padding: 9px 12px;
+  }
+  .account .avatar {
+    width: 32px;
+    height: 32px;
+  }
+  .account .avatar + svg {
+    display: none;
+  }
+  .search {
+    width: auto;
+    flex: 1;
+    padding: 0 9px;
+    gap: 6px;
+  }
+  .search input {
+    font-size: 13px;
+  }
+  .brand {
+    font-size: 0;
+    letter-spacing: normal;
+    gap: 0;
+  }
+  .brand img {
+    width: 36px;
+  }
+  nav {
+    position: fixed;
+    z-index: 4;
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: space-around;
+    background: var(--card);
+    border-top: 1px solid var(--line);
+    padding: 7px 0 calc(7px + env(safe-area-inset-bottom));
+    gap: 0;
+  }
+  nav button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: 11px;
+    gap: 4px;
+    padding: 6px 3px;
+    flex: 1;
+  }
+  nav .active {
+    background: none;
+  }
+  nav .create {
+    display: flex;
+    background: #097af5;
+    color: white;
+    flex: none;
+    width: 49px;
+    justify-content: center;
+    border-radius: 50%;
+  }
+  .create span {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .desktop,
+  .tools span {
+    display: none;
+  }
+  .panel {
+    padding: 15px;
+    border-radius: 15px;
+  }
+  .cover {
+    margin: -15px -15px -35px;
+  }
+  .tools {
+    gap: 2px;
+  }
+  .tools .primary {
+    padding: 10px 14px;
+  }
+  .filters button {
+    font-size: 12px;
+  }
+  .write {
+    margin: 12px 0;
+  }
+  .write textarea {
+    font-size: 16px;
+  }
+  h1 {
+    font-size: 20px;
+  }
+  .avatar {
+    width: 36px;
+    height: 36px;
+  }
+  .actions {
+    gap: 12px;
+  }
+  .stack {
+    gap: 14px;
+  }
+  .auth {
+    margin: 20px auto;
+  }
+  .tools small {
+    font-size: 11px;
+  }
+}
+@media (max-width: 360px) {
+  .shell {
+    padding-inline: 8px;
+  }
+  .panel {
+    padding: 12px;
+  }
+  .tools button {
+    padding: 7px;
+  }
+  .tools .primary {
+    padding: 9px;
+  }
+  .tools .primary svg {
+    display: none;
+  }
+  .account .primary {
+    padding: 9px;
+  }
+  .actions {
+    gap: 4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
