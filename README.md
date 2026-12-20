@@ -2,7 +2,7 @@
 
 A mobile-first MERN community feed by **Mayur Korde**. Browse without signing in, publish text or photos, and see likes and conversations update across open browsers.
 
-**Status:** [Render API health](https://orbitly-api-ufv1.onrender.com/api/health) and [public feed API](https://orbitly-api-ufv1.onrender.com/api/posts) verified. Frontend deployment pending.
+**[Open Orbitly](https://orbitly-ashen.vercel.app)** · [Render API health](https://orbitly-api-ufv1.onrender.com/api/health) · [Public feed API](https://orbitly-api-ufv1.onrender.com/api/posts)
 
 ![Desktop feed](docs/feed-1440.png)
 

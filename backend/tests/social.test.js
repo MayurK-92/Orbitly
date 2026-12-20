@@ -158,6 +158,13 @@ test("two-user social lifecycle", async (t) => {
       const updated = await get(b, path);
       assert.equal(updated.commentsCount + updated.likesCount, 0);
       await write(a, path, "delete").expect(200);
+      await guest.get("/api/" + path).expect(404);
+      for (const list of ["comments", "likes"]) {
+        assert.deepEqual(await get(guest, path + "/" + list), {
+          items: [],
+          nextCursor: null,
+        });
+      }
       await write(b, "auth/logout").expect(200);
       assert.equal(await get(b, "auth/me"), null);
     },

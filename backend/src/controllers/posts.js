@@ -201,7 +201,8 @@ export async function members(req, res) {
     ...pipeline,
     { $project: { items: { $slice: ["$entries", n + 1] } } },
   ]);
-  check(row, "Post not found", 404);
+  // An open interaction list can refresh while the feed removes a deleted post.
+  if (!row) return ok(res, { items: [], nextCursor: null });
   await Post.populate(row, {
     path: "items.user",
     model: User,
