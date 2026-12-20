@@ -1,84 +1,111 @@
 # Orbitly
 
-A mobile-first MERN community feed by **Mayur Korde**. Browse without signing in, publish text or photos, and see likes and conversations update across open browsers.
+[Live demo](https://orbitly-ashen.vercel.app) · [API health](https://orbitly-api-ufv1.onrender.com/api/health) · [Mobile screenshot](docs/feed-375.png)
 
-**[Open Orbitly](https://orbitly-ashen.vercel.app)** · [Render API health](https://orbitly-api-ufv1.onrender.com/api/health) · [Public feed API](https://orbitly-api-ufv1.onrender.com/api/posts)
+Orbitly is a social feed built by **Mayur Korde**. Anyone can browse, search and share public posts. Sign up to publish text or photos, like posts, leave comments and edit your profile.
 
-![Desktop feed](docs/feed-1440.png)
+![Orbitly on desktop with a post, an open conversation and profile statistics](docs/feed-1440.png)
 
-<img src="docs/feed-375.png" alt="Mobile feed with an open conversation" width="320">
+## Try it
 
-Screenshots show disposable browser-test accounts. No seed data is loaded in the application.
+- Search by name, username or post text. Sort by newest, most liked or most commented.
+- Share up to 2,000 characters, one JPEG, PNG or WebP image (up to 5 MiB), or both.
+- Open the feed in two browsers to see new posts, likes and comments appear without refreshing.
+- View your activity on your profile. You can delete your own posts and comments.
+
+The first request may take a minute if the free Render server is asleep.
 
 ## Run locally
 
-Use Node.js 24 LTS, npm and a running MongoDB server on 127.0.0.1:27017. From the repository root in PowerShell:
+You need Git, Node.js 24, npm and MongoDB running on `127.0.0.1:27017`. Cloudinary is optional for local development.
 
-```powershell
+### 1. Install dependencies
+
+```sh
+git clone https://github.com/MayurK-92/Orbitly.git
+cd Orbitly
 npm run install:all
-Copy-Item backend/.env.example backend/.env
-Copy-Item frontend/.env.example frontend/.env
-node -e "const fs=require('fs'),p='backend/.env'; fs.writeFileSync(p,fs.readFileSync(p,'utf8').replace('JWT_SECRET=', 'JWT_SECRET='+require('crypto').randomBytes(48).toString('hex')))"
+```
+
+### 2. Configure the app
+
+Copy these two files in your editor. Keep the originals and skip any copies that already exist.
+
+| Copy from | Save as |
+| --- | --- |
+| [Backend example](backend/.env.example) | `backend/.env` |
+| [Frontend example](frontend/.env.example) | `frontend/.env` |
+
+Generate a random secret:
+
+```sh
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+```
+
+Paste the output after `JWT_SECRET=` in `backend/.env`. The remaining defaults work with local MongoDB. Without Cloudinary, development uploads go to `backend/.data`.
+
+**Keep secrets in the backend only.** Never commit either `.env` file. Values prefixed with `VITE_` are visible in the browser.
+
+### 3. Start both servers
+
+```sh
 npm run dev
 ```
 
-Run the copy and secret generation steps only on fresh setup. Open [Orbitly](http://localhost:5173) and [health](http://localhost:5000/api/health). Use localhost for both, not a mixture of localhost and IP addresses. Register, log in, then open a private window to try a second account.
+Open [the app](http://localhost:5173) or check [API health](http://localhost:5000/api/health). A new database has no sample posts. Register, log in and publish the first one.
 
-## Structure and configuration
+## Project structure
 
-- [frontend/src](frontend/src): React, Vite, React Router, Axios, Context, TanStack Query, Lucide, React Hot Toast, Inter and responsive CSS. The only browser storage preference is the theme.
-- [backend/src](backend/src): Express, routes, controllers, middleware, Mongoose, Socket.IO, Multer, Sharp and Cloudinary. [Integration tests](backend/tests) use Node Test and Supertest.
-- [Backend environment](backend/.env.example): PORT, NODE_ENV, MONGODB_URI (include database name orbitly), JWT_SECRET (random, at least 32 characters), JWT_EXPIRES_IN, CLIENT_URL (exact origin without trailing slash). For permanent photos set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET from Cloudinary Console → API Keys. Without a cloud name development writes to ignored backend/.data; production refuses to start without Cloudinary.
-- [Frontend environment](frontend/.env.example): VITE_API_URL includes /api; VITE_SOCKET_URL is the server origin. Both are public. Never put secrets in Vite variables.
+| Location | Purpose |
+| --- | --- |
+| [frontend/src](frontend/src) | React interface, React Router, Axios, TanStack Query and CSS. Vite runs and builds the frontend. |
+| [backend/src](backend/src) | Node.js and Express API, Mongoose models, Socket.IO events and image handling with Multer, Sharp and Cloudinary. |
+| [backend/tests](backend/tests) | API integration tests using Node.js and Supertest. |
+| [browser-test.js](browser-test.js) | Playwright tests for two browser sessions and six screen widths. |
 
-## Behavior and storage
+MongoDB uses two collections. **users** stores profiles, unique usernames and emails, and bcrypt password hashes. **posts** stores the author reference, text, image details, likes and comments. Embedded interactions count toward MongoDB’s 16 MiB document limit per post.
 
-**users** holds unique lowercase email and username, bcrypt password hash, name, bio and avatar. Passwords and emails are excluded from public results. **posts** references the author and stores optional content and photo, timestamps, embedded likes and comments with user references, usernames and timestamps, plus counts. Conditional single-document writes update arrays and counters together. Only these two collections are required.
+Socket.IO notifies connected browsers when data changes. They fetch the latest data from the API, including after reconnecting.
 
-Public posts support text (2,000 characters), one image, or both. JPEG, PNG and WebP up to 5 MiB are decoded, rotated, resized and re-encoded to WebP before storage. Comments allow 500 characters. Only owners can delete their posts or comments. Profiles show aggregate activity, posts and editable details.
+## Tests and build
 
-Feed responses omit interaction arrays. Indexed sorts use descending score when applicable, then creation time and ID. Pass nextCursor back unchanged with the same filters. Pages default to 10 and cap at 50. IntersectionObserver loads more with a manual fallback. All Posts and Latest both show newest first. Search matches content, display names and handles. Client deduplication and refetching reconcile changing rankings. Socket.IO emits a change signal, not private data; clients refresh active queries on events and reconnect. Likes and outgoing comments display optimistically and reconcile on failure.
+Run these commands from the repository root. Both test suites use temporary local MongoDB databases.
 
-## HTTP API
+| Command | Purpose |
+| --- | --- |
+| `npm run lint` | Check the frontend and backend with ESLint. |
+| `npm test` | Run API integration tests. |
+| `node browser-test.js` | Run browser tests and refresh the screenshots in [docs](docs). Requires Edge, or Chrome with `BROWSER_CHANNEL=chrome`. |
+| `npm run build` | Create the production frontend in `frontend/dist`. |
 
-Base path: /api. Responses contain success, message and (on success) data. Send cookies and the header **X-Orbitly: 1** on writes. Browser origins must match CLIENT_URL. Registration and login are public; other writes require an HTTP-only signed JWT cookie. Production uses Secure and SameSite=Lax through a same-origin proxy. Helmet, CORS, express-validator and rate limits apply.
+## API reference
 
-| Method | Endpoint | Input or result |
+All routes start with `/api`. For example, [GET /api/posts](https://orbitly-api-ufv1.onrender.com/api/posts) returns the public feed.
+
+Login sets a signed JWT in an HTTP-only cookie. Include the cookie on authenticated requests and send `X-Orbitly: 1` on every write, including registration and login. Use JSON for text and `multipart/form-data` for files.
+
+| Method | Route | Purpose |
 | --- | --- | --- |
-| GET | /health | MongoDB readiness |
-| POST | /auth/register | fullName, username, email, password, confirmPassword |
-| POST | /auth/login | email, password; sets session |
-| POST | /auth/logout | clears cookie |
-| GET | /auth/me | current user or null |
-| GET | /users/me/stats, /users/:username | user and aggregate stats |
-| PATCH | /users/me | fullName, bio, multipart avatar |
-| GET | /posts, /users/:username/posts | cursor, limit, sort (latest/likes/comments), search, author (username) |
-| POST | /posts | content and/or multipart image |
-| GET, DELETE | /posts/:id | public detail or owner deletion |
-| PUT, DELETE | /posts/:id/like | like or unlike |
-| GET | /posts/:id/likes, /posts/:id/comments | cursor, limit |
-| POST | /posts/:id/comments | text |
-| DELETE | /posts/:id/comments/:commentId | remove own comment |
+| GET | `/health` | Check database connectivity |
+| POST | `/auth/register` | Send `fullName`, `username`, `email`, `password` and `confirmPassword` |
+| POST | `/auth/login`, `/auth/logout` | Sign in with email and password, or sign out |
+| GET | `/auth/me` | Get the signed-in user or `null` |
+| GET | `/users/:username`, `/users/me/stats` | View a profile and activity totals |
+| PATCH | `/users/me` | Update `fullName`, `bio` or `avatar` |
+| GET | `/posts`, `/users/:username/posts` | Browse all posts or one user’s posts |
+| POST | `/posts` | Publish `content`, an `image` or both |
+| GET, DELETE | `/posts/:id` | Read a post or delete your own |
+| PUT, DELETE | `/posts/:id/like` | Like or unlike a post |
+| GET | `/posts/:id/likes` | List users who liked a post |
+| GET, POST | `/posts/:id/comments` | Read comments or add `text` (up to 500 characters) |
+| DELETE | `/posts/:id/comments/:commentId` | Delete your own comment |
 
-## Verification
+**Pagination:** The feed loads 10 posts at a time. Use `limit` (1–50), `search`, `author` and `sort` (`latest`, `likes` or `comments`). For the next page, pass `data.nextCursor` as `cursor` with the same filters. Stop when it is `null`.
 
-```sh
-npm run lint
-npm test
-npm run build
-node browser-test.js
-```
+## Deploy your own copy
 
-Tests use randomly named local MongoDB databases and drop only those test databases. The browser script uses installed Edge (or set BROWSER_CHANNEL=chrome), ports 5019 and 5179 and refreshes the screenshots. It verifies two independent sessions, real-time interactions, search, paging, share links, profile changes, logout and widths 320/375/425/768/1024/1440. Use a clean local environment, not production credentials.
-
-## Deployment order
-
-1. In Atlas create a free cluster, give a dedicated user readWrite on orbitly and allow the required client and Render outbound IPs. Use the Drivers connection string with encoded credentials and /orbitly. Verify access and the two collections.
-2. Configure Cloudinary and test an upload, refresh and deletion against the intended cloud. Never commit .env files.
-3. Connect Render to this repository using [render.yaml](render.yaml). Use backend as root, npm ci, npm start, /api/health and free plan. Set the secret variables in Render and an HTTPS CLIENT_URL. Confirm the actual health URL returns healthy.
-4. The proxy is configured for the current Render service. If the backend origin changes, run **node frontend/configure-proxy.js YOUR_RENDER_HTTPS_ORIGIN** using the verified backend origin. Commit the generated [vercel.json](frontend/vercel.json). This adds the external API rewrite before the SPA fallback. Import frontend as Vite with npm run build and dist. Set VITE_API_URL=/api and VITE_SOCKET_URL to the Render HTTPS origin.
-5. Set CLIENT_URL in Render to the final Vercel origin, redeploy and retest login after refresh, direct profile and post routes, Socket.IO across two browsers, Cloudinary persistence, pagination, mobile views and logout. Record verified URLs here.
-
-## Limits
-
-MongoDB documents are limited to 16 MiB, so embedded interactions suit a small community, not unbounded viral threads. Substring search can scan records. Rate limits and socket broadcasts assume one server instance; free hosting may cold-start. Logout clears the browser cookie rather than revoking a copied token. Remote image cleanup is best effort. Cloud services require separate live verification.
+1. **MongoDB Atlas:** Give a database user read/write access to `orbitly`. Add the Render service’s outbound IP ranges to the Atlas IP access list.
+2. **Cloudinary:** Create an API key that can upload and delete images in the `orbitly` folder.
+3. **Render:** Use [render.yaml](render.yaml) or set the root to `backend`, build command to `npm ci`, start command to `npm start` and health path to `/api/health`. Set `NODE_ENV=production`, the Atlas `MONGODB_URI`, a fresh `JWT_SECRET`, the three Cloudinary values from the [backend example](backend/.env.example) and your frontend’s HTTPS `CLIENT_URL`. Render supplies `PORT`.
+4. **Vercel:** The checked-in proxy points to the original Orbitly API. Before deploying your copy, run `node frontend/configure-proxy.js YOUR_RENDER_HTTPS_ORIGIN` from the repository root and commit [vercel.json](frontend/vercel.json). Use the `frontend` root, Vite preset, `npm run build` and `dist`. Set `VITE_API_URL=/api` and `VITE_SOCKET_URL` to your Render origin.
+5. **Verify:** Set Render’s `CLIENT_URL` to the final Vercel origin **without a trailing slash** and redeploy. Check login after refresh, upload a photo and open its post link in another browser.
