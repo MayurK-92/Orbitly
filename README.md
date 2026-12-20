@@ -2,7 +2,7 @@
 
 A mobile-first MERN community feed by **Mayur Korde**. Browse without signing in, publish text or photos, and see likes and conversations update across open browsers.
 
-**Status:** Local build and tests verified. No production URLs verified yet.
+**Status:** [Render API health](https://orbitly-api-ufv1.onrender.com/api/health) and [public feed API](https://orbitly-api-ufv1.onrender.com/api/posts) verified. Frontend deployment pending.
 
 ![Desktop feed](docs/feed-1440.png)
 
@@ -76,7 +76,7 @@ Tests use randomly named local MongoDB databases and drop only those test databa
 1. In Atlas create a free cluster, give a dedicated user readWrite on orbitly and allow the required client and Render outbound IPs. Use the Drivers connection string with encoded credentials and /orbitly. Verify access and the two collections.
 2. Configure Cloudinary and test an upload, refresh and deletion against the intended cloud. Never commit .env files.
 3. Connect Render to this repository using [render.yaml](render.yaml). Use backend as root, npm ci, npm start, /api/health and free plan. Set the secret variables in Render and an HTTPS CLIENT_URL. Confirm the actual health URL returns healthy.
-4. Before importing into Vercel run **node frontend/configure-proxy.js YOUR_RENDER_HTTPS_ORIGIN** using the verified backend origin. Commit the generated [vercel.json](frontend/vercel.json). This adds the external API rewrite before the SPA fallback; the initial file contains just the fallback. Import frontend as Vite with npm run build and dist. Set VITE_API_URL=/api and VITE_SOCKET_URL to the Render HTTPS origin.
+4. The proxy is configured for the current Render service. If the backend origin changes, run **node frontend/configure-proxy.js YOUR_RENDER_HTTPS_ORIGIN** using the verified backend origin. Commit the generated [vercel.json](frontend/vercel.json). This adds the external API rewrite before the SPA fallback. Import frontend as Vite with npm run build and dist. Set VITE_API_URL=/api and VITE_SOCKET_URL to the Render HTTPS origin.
 5. Set CLIENT_URL in Render to the final Vercel origin, redeploy and retest login after refresh, direct profile and post routes, Socket.IO across two browsers, Cloudinary persistence, pagination, mobile views and logout. Record verified URLs here.
 
 ## Limits
